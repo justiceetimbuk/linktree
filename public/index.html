@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Justice Etimbuk | Auvora Digital Solutions</title>
+<meta name="description" content="Full-stack developer building web apps, school systems and AI tools.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+<style>
+  :root{
+    --bg:#f3f4f7; --ink:#14161c; --muted:#5a5f6b; --btn:#00349a; --btn-2:#0a45bf; --ok:#10b981;
+  }
+  *{box-sizing:border-box;margin:0}
+  body{font-family:Roboto,"Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;display:flex;justify-content:center;-webkit-font-smoothing:antialiased}
+  main{width:100%;max-width:460px;padding:56px 24px 48px;text-align:center}
+
+  .avatar{position:relative;width:148px;height:148px;margin:0 auto 28px;border-radius:50%;padding:5px;background:linear-gradient(135deg,#0a45bf,#00349a 60%,#10b981);box-shadow:0 12px 32px rgba(0,52,154,.25)}
+  .avatar .ph{width:100%;height:100%;border-radius:50%;overflow:hidden;border:4px solid #fff;background:var(--btn);color:#fff;display:grid;place-items:center;font-size:44px;font-weight:700}
+  .avatar img{width:100%;height:100%;object-fit:cover;display:block}
+  .badge{position:absolute;right:2px;bottom:6px;width:32px;height:32px;border-radius:50%;background:var(--ok);border:3px solid var(--bg);display:grid;place-items:center}
+  .badge svg{width:15px;height:15px}
+
+  h1{font-size:1.9rem;font-weight:700;letter-spacing:-.02em;margin-bottom:12px}
+  .bio{color:var(--muted);font-size:1.05rem;line-height:1.65;margin:0 auto 32px;max-width:32ch}
+
+  .socials{display:flex;justify-content:center;gap:14px;margin-bottom:36px}
+  .socials a{--c:var(--ink);color:var(--ink);display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:#fff;box-shadow:0 2px 8px rgba(20,22,28,.08);opacity:0;animation:pop .5s cubic-bezier(.2,1.4,.4,1) forwards;animation-delay:calc(var(--i)*90ms + 250ms);transition:transform .25s cubic-bezier(.2,1.4,.4,1),background .2s,color .2s,box-shadow .2s}
+  .socials a:hover,.socials a:focus-visible{background:var(--c);color:#fff;transform:translateY(-5px) rotate(-6deg) scale(1.1);box-shadow:0 10px 20px color-mix(in srgb,var(--c) 40%,transparent)}
+  .socials a:active{transform:scale(.94)}
+  .socials svg{width:24px;height:24px;fill:currentColor}
+  @keyframes pop{from{opacity:0;transform:translateY(14px) scale(.6)}to{opacity:1;transform:none}}
+
+  .links{display:flex;flex-direction:column;gap:14px}
+  .links a{display:flex;align-items:center;justify-content:center;position:relative;min-height:66px;padding:16px 52px;border-radius:22px;background:linear-gradient(180deg,var(--btn-2),var(--btn));border:1px solid rgba(255,255,255,.18);color:#fff;text-decoration:none;font-weight:700;font-size:1.05rem;line-height:1.35;box-shadow:0 8px 18px rgba(0,52,154,.22),inset 0 1px 0 rgba(255,255,255,.15);transition:transform .2s,box-shadow .2s}
+  .links a:hover{transform:translateY(-3px);box-shadow:0 14px 26px rgba(0,52,154,.3),inset 0 1px 0 rgba(255,255,255,.15)}
+  .links a:active{transform:scale(.98)}
+  .links a::after{content:"→";position:absolute;right:22px;opacity:.65;font-weight:400;transition:transform .2s,opacity .2s}
+  .links a:hover::after{transform:translateX(4px);opacity:1}
+
+  a:focus-visible{outline:3px solid #ffb703;outline-offset:3px}
+  footer{margin-top:44px}
+  footer span{display:inline-block;background:#fff;border-radius:999px;padding:12px 26px;font-size:.92rem;box-shadow:0 2px 10px rgba(20,22,28,.08)}
+  footer b{color:var(--btn)}
+
+  @media (prefers-reduced-motion:reduce){
+    .socials a{animation:none;opacity:1;transition:none}
+    .links a,.links a::after{transition:none}
+    .socials a:hover,.links a:hover{transform:none}
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="avatar">
+    <div class="ph" id="ph">SJ</div>
+    <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span>
+  </div>
+  <h1 id="name"></h1>
+  <p class="bio" id="bio"></p>
+  <nav class="socials" id="socials" aria-label="Social links"></nav>
+  <nav class="links" id="links" aria-label="Links"></nav>
+  <footer><span>Powered by <b>Auvora Digital Solutions</b></span></footer>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, setDoc, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAkPJxUYmlunVSKJyNP5HSXPWU_rGjRs-Q",
+  authDomain: "linktree-254cf.firebaseapp.com",
+  projectId: "linktree-254cf",
+  storageBucket: "linktree-254cf.firebasestorage.app",
+  messagingSenderId: "1061711935335",
+  appId: "1:1061711935335:web:c2ec2578203396430a21c2"
+};
+const db = getFirestore(initializeApp(firebaseConfig));
+
+function track(id, label){
+  try{
+    const key = id.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,80);
+    setDoc(doc(db,"clicks",key), { label: label.slice(0,100), count: increment(1), last: serverTimestamp() }, { merge:true }).catch(()=>{});
+  }catch(e){}
+}
+track("page-view","Page view");
+
+/* ===== EDIT THIS BLOCK ONLY ===== */
+const CONFIG = {
+  name: "Justice Etimbuk",
+  bio: "Web & AI Builder | I create digital tools that help schools and businesses save time and make more money",
+  avatar: "avatar.jpg",
+  socials: [
+    { type: "github",   color: "#24292f", url: "https://github.com/justiceetimbuk" },
+    { type: "whatsapp", color: "#25d366", url: "https://wa.me/2347070710406" },
+    { type: "tiktok",   color: "#010101", url: "https://www.tiktok.com/@kingjay875" },
+    { type: "youtube",  color: "#ff0000", url: "https://www.youtube.com/@justicesunday7420" }
+  ],
+  links: [
+    { label: "Website Development With Your Phone (Course)", url: "https://auvoracourse.web.app" },
+    { label: "Hire Auvora Digital Solutions", url: "https://auvoradigitalsolutions.web.app" },
+    { label: "My Portfolio & Live Projects", url: "https://justiceportfolio-91f22.web.app" },
+    { label: "Auvora Assist: AI Chat for Your Business", url: "https://auvora-dashboard.web.app" },
+    { label: "Chat Me on WhatsApp", url: "https://wa.me/2347070710406" }
+  ]
+};
+/* ================================= */
+
+const ICONS = {
+  github:'M12 .5a11.5 11.5 0 00-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 015.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0012 .5z',
+  whatsapp:'M12.04 2a9.9 9.9 0 00-8.5 14.9L2 22l5.24-1.38A9.9 9.9 0 1012.04 2zm5.8 14.1c-.25.7-1.45 1.34-2 1.4-.52.06-1.17.09-1.9-.12a14 14 0 01-5.5-3.4c-1.9-1.8-3-3.8-3.1-4-.1-.2-.8-1.1-.8-2.1s.5-1.5.7-1.7c.2-.2.4-.3.6-.3h.4c.15 0 .35-.05.55.4.2.5.7 1.7.75 1.8.06.1.1.25 0 .4-.1.2-.15.3-.3.5l-.4.5c-.15.15-.3.3-.13.6.17.3.75 1.2 1.6 1.95 1.1.97 2 1.27 2.3 1.4.3.15.45.12.62-.07.2-.2.7-.8.9-1.1.2-.3.4-.25.65-.15.27.1 1.7.8 2 .95.3.15.5.22.55.35.07.1.07.7-.18 1.4z',
+  youtube:'M23 7.2a3 3 0 00-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 001 7.2C.5 9.1.5 12 .5 12s0 2.9.5 4.8a3 3 0 002.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 002.1-2.1c.5-1.9.5-4.8.5-4.8s0-2.9-.5-4.8zM9.8 15.4V8.6l5.9 3.4z',
+  tiktok:'M19.6 6.7a4.8 4.8 0 01-3.8-4.2h-3.3v13.3a2.8 2.8 0 11-2-2.7V9.7a6.1 6.1 0 105.3 6V9.3a8 8 0 004.7 1.5V7.5a4.8 4.8 0 01-.9-.8z'
+};
+
+document.getElementById("name").textContent = CONFIG.name;
+document.getElementById("bio").textContent = CONFIG.bio;
+
+const ph = document.getElementById("ph");
+ph.textContent = CONFIG.name.split(" ").map(w => w[0]).slice(0,2).join("").toUpperCase();
+const img = new Image();
+img.alt = CONFIG.name;
+img.onload = () => { ph.textContent = ""; ph.appendChild(img); };
+img.src = CONFIG.avatar;
+
+const soc = document.getElementById("socials");
+CONFIG.socials.forEach((s, i) => {
+  const a = document.createElement("a");
+  a.href = s.url; a.target = "_blank"; a.rel = "noopener"; a.setAttribute("aria-label", s.type);
+  a.style.setProperty("--i", i); a.style.setProperty("--c", s.color);
+  a.innerHTML = `<svg viewBox="0 0 24 24"><path d="${ICONS[s.type]}"/></svg>`;
+  a.addEventListener("click", () => track("social-"+s.type, "Social: "+s.type));
+  soc.appendChild(a);
+});
+
+const links = document.getElementById("links");
+CONFIG.links.forEach(l => {
+  const a = document.createElement("a");
+  a.href = l.url; a.target = "_blank"; a.rel = "noopener";
+  a.textContent = l.label;
+  a.addEventListener("click", () => track("link-"+l.label, l.label));
+  links.appendChild(a);
+});
+</script>
+</body>
+</html>
